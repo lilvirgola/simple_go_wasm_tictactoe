@@ -24,13 +24,22 @@ func (b Board) Full() bool {
 	return true
 }
 
-// Winner returns "X" or "O" if that player has three in a row, otherwise "".
-func (b Board) Winner() string {
+// WinningLine returns the three winning cell indices and true if a player has
+// three in a row, or a zero array and false otherwise.
+func (b Board) WinningLine() ([3]int, bool) {
 	for _, l := range lines {
 		a, c, d := b[l[0]], b[l[1]], b[l[2]]
 		if a != "" && a == c && c == d {
-			return a
+			return l, true
 		}
+	}
+	return [3]int{}, false
+}
+
+// Winner returns "X" or "O" if that player has three in a row, otherwise "".
+func (b Board) Winner() string {
+	if l, ok := b.WinningLine(); ok {
+		return b[l[0]]
 	}
 	return ""
 }

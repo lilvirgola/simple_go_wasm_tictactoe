@@ -1,0 +1,40 @@
+name: Build WASM Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Run checks and build TinyGo WASM bundle
+        run: |
+          nix flake check
+          nix build
+          mkdir -p dist
+          cp -L --no-preserve=mode result/* dist/
+
+      - name: Create release archive
+        run: |
+          cd dist
+          zip -r tictactoe-wasm.zip .
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/tictactoe-wasm.zip

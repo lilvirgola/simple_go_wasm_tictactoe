@@ -12,16 +12,20 @@ type Game struct {
 	Board        board.Board
 	Turn         string
 	Winner       string
+	WinLine      [3]int
+	HasWinLine   bool
 	AIEnabled    bool
 	HumanPlayer  string
 	AIPlayer     string
 	AIDifficulty global.Difficulty
 }
 
-// New returns a fresh game
+// New returns a fresh game with AI enabled on medium difficulty.
 func New() *Game {
-	g := &Game{}
-	g.AIDifficulty = global.MediumDifficulty
+	g := &Game{
+		AIEnabled:    true,
+		AIDifficulty: global.MediumDifficulty,
+	}
 	g.reset()
 	return g
 }
@@ -30,6 +34,8 @@ func (g *Game) reset() {
 	g.Board = board.Board{}
 	g.Turn = "X"
 	g.Winner = ""
+	g.WinLine = [3]int{}
+	g.HasWinLine = false
 	g.HumanPlayer = "X"
 	g.AIPlayer = "O"
 }
@@ -44,9 +50,18 @@ func (g *Game) ChangeDifficulty(difficulty global.Difficulty) {
 	g.AIDifficulty = difficulty
 }
 
-// ToggleAI flips whether the AI plays for AIPlayer.
+// ToggleAI flips whether the AI plays for AIPlayer. If enabled mid-turn on
+// AIPlayer's turn while the round is active, it immediately plays the AI's move.
 func (g *Game) ToggleAI() {
 	g.AIEnabled = !g.AIEnabled
+	if !g.Over() && g.AIEnabled && g.Turn == g.AIPlayer {
+		g.playAIMove()
+	}
+}
+
+// IsWinningCell reports whether cell i is part of the winning three-in-a-row.
+func (g *Game) IsWinningCell(i int) bool {
+	return g.HasWinLine && (g.WinLine[0] == i || g.WinLine[1] == i || g.WinLine[2] == i)
 }
 
 // Over reports whether the round has ended.
@@ -95,6 +110,7 @@ func (g *Game) play(i int, mark string) {
 			g.Winner = "Draw"
 		} else {
 			g.Winner = winner
+			g.WinLine, g.HasWinLine = g.Board.WinningLine()
 		}
 		return
 	}

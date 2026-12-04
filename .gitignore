@@ -32,3 +32,8 @@ go.work.sum
 # .vscode/
 # Dist directory
 dist/
+
+# Nix build outputs and direnv
+result
+result-*
+.direnv/

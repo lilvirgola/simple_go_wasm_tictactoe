@@ -13,20 +13,18 @@ jobs:
       - name: Checkout WASM repo
         uses: actions/checkout@v4
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
         with:
-          go-version: "1.26"
+          extra_nix_config: |
+            experimental-features = nix-command flakes
 
-      - name: Build WASM binary
+      - name: Run checks and build TinyGo WASM bundle
         run: |
+          nix flake check
+          nix build
           mkdir -p dist
-          GOOS=js GOARCH=wasm go build -o dist/main.wasm cmd/wasm_tictactoe/main.go
-
-      - name: Copy web assets
-        run: |
-          cp web/index.html dist/index.html
-          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" dist/wasm_exec.js
+          cp -L --no-preserve=mode result/* dist/
 
       - name: Checkout Hugo repo
         uses: actions/checkout@v4
